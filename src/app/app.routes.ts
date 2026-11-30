@@ -19,22 +19,22 @@ import { DispositivosComponent } from './components/dispositivos/dispositivos.co
 import { MonitorEmocionComponent } from './components/monitor-emocion/monitor-emocion.component';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },             
-  { path: 'catalogo', component: CatalogComponent },   
+  { path: '', component: HomeComponent },
+  { path: 'catalogo', component: CatalogComponent },
   { path: 'contacto', component: ContactComponent },
   { path: 'preventas', component: PreventasComponent },
   { path: 'producto/:id', component: ProductDetailComponent },
-  { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] }, 
+  { path: 'checkout', component: CheckoutComponent, canActivate: [authGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
-  { path: 'login', component: LoginComponent },       
+  { path: 'login', component: LoginComponent },
   { path: 'registro', component: RegistroComponent },
   { path: 'privacidad', component: PrivacidadComponent },
   { path: 'terminos', component: TerminosComponent },
   { path: 'perfil', component: PerfilComponent, canActivate: [authGuard] },
-  { path: 'perfil/dispositivos', component: DispositivosComponent },
-  { path: 'dispositivos', component: DispositivosComponent },
-  { path: 'monitor-emocion', component: MonitorEmocionComponent },
+  { path: 'perfil/dispositivos', component: DispositivosComponent, canActivate: [authGuard] },
+  { path: 'dispositivos', component: DispositivosComponent, canActivate: [authGuard] },
+  { path: 'monitor-emocion', component: MonitorEmocionComponent, canActivate: [authGuard] },
   { path: 'pedidos', component: PedidosComponent, canActivate: [authGuard] },
   { path: 'pedido/:id', component: PedidoDetalleComponent, canActivate: [authGuard] },
-  { path: '**', redirectTo: '' }              
+  { path: '**', redirectTo: '' }
 ];

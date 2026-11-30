@@ -19,12 +19,32 @@
   --fuente-cuerpo: 'Roboto', sans-serif;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   padding: 0;
   background-color: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--fuente-cuerpo);
+  overflow-x: clip;
+  width: 100%;
+  min-height: 100vh;
+}
+
+img,
+svg,
+iframe {
+  max-width: 100%;
 }
 
 h1,

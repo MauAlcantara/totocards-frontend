@@ -111,8 +111,24 @@ export class PerfilComponent implements OnInit {
     });
   }
 
-  conectarSmartwatch(): void {
-    this.wearableService.conectarDispositivo();
+  async vincularEmulador(): Promise<void> {
+    const res = await this.wearableService.conectarEmulador();
+    if (res.exito) {
+      this.toastService.mostrar(res.mensaje, 'success');
+    } else if (res.esperando) {
+      this.toastService.mostrar(res.mensaje, 'info');
+    } else {
+      this.toastService.mostrar(res.mensaje, 'error');
+    }
+  }
+
+  async vincularDispositivoReal(): Promise<void> {
+    const res = await this.wearableService.conectarDispositivoReal();
+    if (res.exito) {
+      this.toastService.mostrar(res.mensaje, 'success');
+    } else {
+      this.toastService.mostrar(res.mensaje, 'info');
+    }
   }
 
   desconectarSmartwatch(): void {

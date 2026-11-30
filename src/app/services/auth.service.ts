@@ -26,6 +26,11 @@ export class AuthService {
   ) {
     if (isPlatformBrowser(this.platformId)) {
       this.sincronizarEstadoReactivo();
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'tototoken' || event.key === 'totouser' || event.key === null) {
+          this.sincronizarEstadoReactivo();
+        }
+      });
     }
   }
 

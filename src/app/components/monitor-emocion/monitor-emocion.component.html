@@ -1,6 +1,6 @@
 <main class="monitor-view-wrapper" [class.tension-shake]="esZonaCritica">
 
-  <!-- CABECERA DE SESIÓN Y CALIBRACIÓN BASAL (PÁGINA 12) -->
+  <!-- CABECERA DE SESIÓN Y CALIBRACIÓN BASAL -->
   <header class="session-header">
     <div class="header-left">
       <div class="live-session-badge">
@@ -16,8 +16,8 @@
       <div class="calib-item">
         <span class="calib-label">DISPOSITIVO</span>
         <span class="calib-val device-val">
-          <span class="device-dot-online"></span>
-          Wear OS
+          <span [ngClass]="conectado ? 'device-dot-online' : 'device-dot-offline'"></span>
+          {{ conectado ? nombreDispositivo : 'Sin vincular' }}
         </span>
       </div>
       <div class="calib-item">
@@ -26,10 +26,21 @@
       </div>
       <div class="calib-item">
         <span class="calib-label">ESTADO</span>
-        <span class="calib-val status-val">MONITOREANDO</span>
+        <span class="calib-val" [ngClass]="conectado ? 'status-val' : 'status-offline'">
+          {{ conectado ? (bpmActual > 0 ? 'MONITOREANDO' : 'ESPERANDO PULSO') : 'DESCONECTADO' }}
+        </span>
       </div>
     </div>
   </header>
+
+  <!-- AVISO SI NO HAY DISPOSITIVO VINCULADO -->
+  <div class="unpaired-monitor-banner" *ngIf="!conectado">
+    <div>
+      <strong>Ningún dispositivo vinculado actualmente.</strong>
+      <span> Conecta el Emulador de Wear OS o un Dispositivo Real por Bluetooth para visualizar tu ritmo cardíaco en tiempo real.</span>
+    </div>
+    <a routerLink="/perfil/dispositivos" class="btn-banner-pair">Vincular Dispositivo</a>
+  </div>
 
   <!-- SECCIÓN CENTRAL: TACÓMETRO CIRCULAR + GRÁFICA ECG -->
   <section class="dashboard-main-grid">
@@ -48,16 +59,9 @@
       <!-- MEDIDOR RADIAL GRADUADO CON ARCO Y AGUJA SVG -->
       <div class="radial-gauge-container">
         <svg class="gauge-svg" viewBox="0 0 280 280">
-          <!-- Arco de fondo completo -->
           <circle cx="140" cy="140" r="105" class="gauge-track" />
-          
-          <!-- Segmento Azul: Zona Calma (<75 BPM) -->
           <circle cx="140" cy="140" r="105" class="gauge-segment seg-calma" stroke-dasharray="160 500" stroke-dashoffset="0" />
-          
-          <!-- Segmento Amarillo: Zona Expectativa (76-95 BPM) -->
           <circle cx="140" cy="140" r="105" class="gauge-segment seg-expectativa" stroke-dasharray="140 500" stroke-dashoffset="-160" />
-          
-          <!-- Segmento Rojo: Zona Crítica (>95 BPM) -->
           <circle cx="140" cy="140" r="105" class="gauge-segment seg-critica" stroke-dasharray="140 500" stroke-dashoffset="-300" />
         </svg>
 
@@ -68,7 +72,7 @@
 
         <!-- CONTENIDO CENTRAL DEL TACÓMETRO -->
         <div class="gauge-center-content">
-          <div class="gauge-bpm-number">{{ bpmActual }}</div>
+          <div class="gauge-bpm-number">{{ bpmActual > 0 ? bpmActual : '--' }}</div>
           <div class="gauge-unit">BPM</div>
         </div>
       </div>
@@ -81,7 +85,7 @@
       <!-- UMBRALES EN BASE -->
       <div class="zone-thresholds-bar">
         <span class="th-calma">Calma (&lt;75)</span>
-        <span class="th-expectativa">Expectativa (76-95)</span>
+        <span class="th-expectativa">Expectativa (75-95)</span>
         <span class="th-critica">Crítica (&gt;95)</span>
       </div>
     </div>
@@ -93,7 +97,7 @@
           <h3>Ritmo cardíaco en tiempo real</h3>
           <span class="chart-sub">ECG · ÚLTIMOS 30 SEGUNDOS</span>
         </div>
-        <div class="live-pill-tag">
+        <div class="live-pill-tag" *ngIf="conectado && bpmActual > 0">
           <span class="dot-blink"></span> LIVE
         </div>
       </div>
@@ -107,30 +111,27 @@
       </div>
 
       <div class="chart-footer-caption">
-        Osciloscopio biológico activo transmitido vía Web Bluetooth / Wear OS Bridge
+        Osciloscopio biológico transmitido desde Emulador Wear OS o Dispositivo Real (Web Bluetooth)
       </div>
     </div>
 
   </section>
 
-  <!-- PANEL INFERIOR DE MÉTRICAS ACUMULADAS DE SESIÓN (PÁGINA 12) -->
+  <!-- PANEL INFERIOR DE MÉTRICAS ACUMULADAS DE SESIÓN -->
   <footer class="session-metrics-panel">
     <div class="metrics-grid">
-      <!-- TARJETA PROMEDIO -->
       <div class="metric-box">
         <span class="metric-title">PROMEDIO</span>
-        <span class="metric-number">{{ promedioBpm }}</span>
+        <span class="metric-number">{{ promedioBpm > 0 ? promedioBpm : '--' }}</span>
         <span class="metric-unit">BPM</span>
       </div>
 
-      <!-- TARJETA PICO MÁXIMO -->
       <div class="metric-box highlight-peak">
         <span class="metric-title">PICO MÁXIMO</span>
-        <span class="metric-number">{{ picoMaximo }}</span>
+        <span class="metric-number">{{ picoMaximo > 0 ? picoMaximo : '--' }}</span>
         <span class="metric-unit">BPM</span>
       </div>
 
-      <!-- TARJETA DURACIÓN -->
       <div class="metric-box">
         <span class="metric-title">DURACIÓN</span>
         <span class="metric-number time-val">{{ tiempoFormateado }}</span>
@@ -138,26 +139,13 @@
       </div>
     </div>
 
-    <!-- BOTONES DE PRUEBA / DEMOSTRACIÓN ACADÉMICA -->
     <div class="session-demo-controls">
-      <button type="button" class="btn-demo-peak" (click)="simularPicoAdrenalina()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-        </svg>
-        Simular Carta Rara (Pico 114 BPM)
-      </button>
-      <button type="button" class="btn-demo-calm" (click)="restaurarCalma()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
-          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-        </svg>
-        Restablecer a Calma (72 BPM)
-      </button>
       <a routerLink="/perfil/dispositivos" class="btn-demo-link">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        Configurar Gemelo Digital
+        Vincular o Gestionar Dispositivo
       </a>
     </div>
   </footer>

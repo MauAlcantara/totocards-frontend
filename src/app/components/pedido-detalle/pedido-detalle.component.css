@@ -132,3 +132,36 @@
   font-weight: bold;
   color: #718096;
 }
+
+@media (max-width: 640px) {
+  .detalle-orden-container {
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .ticket-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .ticket-header h2 {
+    font-size: 1.3rem;
+  }
+
+  .ticket-items,
+  .ticket-summary {
+    padding: 18px;
+  }
+
+  .item-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .item-price {
+    width: 100%;
+    text-align: right;
+  }
+}

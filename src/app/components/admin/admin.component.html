@@ -13,7 +13,7 @@
 
   <!-- TABLA PRODUCTOS -->
   <section *ngIf="pestaniaActual === 'productos'" class="admin-table-section">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <div class="section-topbar">
       <h3>Catálogo Unificado de Artículos</h3>
       <button class="btn-primary flex-btn" (click)="abrirModalCrear()">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -25,6 +25,7 @@
       </button>
     </div>
 
+    <div class="table-responsive">
     <table class="admin-table">
       <thead>
         <tr>
@@ -66,11 +67,12 @@
         </tr>
       </tbody>
     </table>
+    </div>
   </section>
 
   <!-- TABLA USUARIOS -->
   <section *ngIf="pestaniaActual === 'usuarios'" class="admin-table-section">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <div class="section-topbar">
       <h3>Historial de Coleccionistas en la Plataforma</h3>
       <button class="btn-primary flex-btn" (click)="abrirModalCrearUsuario()">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -84,6 +86,7 @@
       </button>
     </div>
 
+    <div class="table-responsive">
     <table class="admin-table">
       <thead>
         <tr>
@@ -142,14 +145,16 @@
         </tr>
       </tbody>
     </table>
+    </div>
   </section>
 
   <!-- TABLA MENSAJES DE SOPORTE -->
   <section *ngIf="pestaniaActual === 'mensajes'" class="admin-table-section">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+    <div class="section-topbar">
       <h3>Mensajes de la Comunidad</h3>
     </div>
 
+    <div class="table-responsive">
     <table class="admin-table">
       <thead>
         <tr>
@@ -184,6 +189,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
   </section>
 </main>
 

@@ -522,3 +522,71 @@
   opacity: 0.8;
   background-color: #2563eb !important;
 }
+
+
+.btn-connect-real {
+  background: #0f766e;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-connect-real:hover {
+  background: #115e59;
+}
+
+@media (max-width: 600px) {
+  .perfil-container {
+    margin: 24px auto;
+    padding: 0 14px;
+  }
+
+  .perfil-header {
+    margin-bottom: 24px;
+  }
+
+  .perfil-header h2 {
+    font-size: 1.7rem;
+  }
+
+  .perfil-header p {
+    font-size: 0.95rem;
+  }
+
+  .perfil-layout {
+    gap: 20px;
+  }
+
+  .avatar-section,
+  .perfil-card {
+    padding: 20px 16px;
+  }
+
+  .emotion-hero-banner {
+    padding: 16px;
+  }
+
+  .wearable-details-container {
+    padding: 14px;
+  }
+
+  .wearable-actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-connect-wearos,
+  .btn-connect-real,
+  .btn-sub-action,
+  .btn-wearable-disconnect {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}

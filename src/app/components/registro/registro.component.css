@@ -138,3 +138,18 @@
 .auth-footer a:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 520px) {
+  .auth-container {
+    padding: 24px 14px;
+    min-height: auto;
+  }
+
+  .auth-card {
+    padding: 26px 18px;
+  }
+
+  .auth-header h2 {
+    font-size: 1.5rem;
+  }
+}

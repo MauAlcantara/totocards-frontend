@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, HostBinding, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { WearableService } from '../../services/wearable.service';
-import { Subscription, interval } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-monitor-emocion',
@@ -12,19 +12,21 @@ import { Subscription, interval } from 'rxjs';
   styleUrls: ['./monitor-emocion.component.css']
 })
 export class MonitorEmocionComponent implements OnInit, OnDestroy {
-  bpmActual: number = 78;
+  bpmActual: number = 0;
   pulsoBasal: number = 70;
+  conectado: boolean = false;
+  nombreDispositivo: string = 'Sin vincular';
   zonaActual: { nombre: string; clase: string; color: string } = {
-    nombre: 'ZONA EXPECTATIVA',
-    clase: 'zona-expectativa',
-    color: '#d69e2e'
+    nombre: 'SIN LECTURA',
+    clase: 'zona-inactiva',
+    color: '#718096'
   };
 
   // Métricas acumuladas de la sesión
-  picoMaximo: number = 78;
-  promedioBpm: number = 78;
+  picoMaximo: number = 0;
+  promedioBpm: number = 0;
   private lecturasHistoricas: number[] = [];
-  
+
   // Cronómetro de sesión
   segundosTranscurridos: number = 0;
   tiempoFormateado: string = '00:00';
@@ -53,22 +55,39 @@ export class MonitorEmocionComponent implements OnInit, OnDestroy {
     this.generarPathEcg();
 
     if (isPlatformBrowser(this.platformId)) {
-      // Iniciar cronómetro de sesión de apertura
       this.iniciarCronometro();
 
-      // Bucle de actualización suave de la onda ECG (cada 150ms)
       this.ondaTimer = setInterval(() => {
         this.avanzarOndaEcg();
       }, 150);
     }
 
-    // Suscripción al ritmo cardíaco
+    this.subscripciones.add(
+      this.wearableService.conectado$.subscribe((estado) => {
+        this.conectado = estado;
+        if (!estado) {
+          this.bpmActual = 0;
+          this.esZonaCritica = false;
+        }
+      })
+    );
+
+    this.subscripciones.add(
+      this.wearableService.dispositivo$.subscribe((disp) => {
+        this.nombreDispositivo = disp?.nombre || 'Sin vincular';
+      })
+    );
+
+    // Suscripción al ritmo cardíaco real proveniente del emulador o dispositivo físico
     this.subscripciones.add(
       this.wearableService.bpm$.subscribe((bpm) => {
         if (bpm > 0) {
           this.bpmActual = bpm;
           this.actualizarMetricas(bpm);
           this.esZonaCritica = bpm > 95;
+        } else {
+          this.bpmActual = 0;
+          this.esZonaCritica = false;
         }
       })
     );
@@ -86,7 +105,6 @@ export class MonitorEmocionComponent implements OnInit, OnDestroy {
         this.pulsoBasal = basal;
       })
     );
-
   }
 
   ngOnDestroy(): void {
@@ -114,19 +132,24 @@ export class MonitorEmocionComponent implements OnInit, OnDestroy {
     this.promedioBpm = Math.round(suma / this.lecturasHistoricas.length);
   }
 
-  // Generador matemático de onda ECG para el canvas/SVG
+  // Generador visual de onda ECG a partir de las lecturas reales recibidas
   private avanzarOndaEcg(): void {
-    const bpm = this.bpmActual || 75;
-    
-    // Generar forma de onda P-Q-R-S-T proporcional al ritmo cardíaco
+    if (!this.conectado || this.bpmActual <= 0) {
+      // Línea isoeléctrica plana cuando no hay telemetría activa
+      this.historialOnda.shift();
+      this.historialOnda.push(70);
+      this.generarPathEcg();
+      return;
+    }
+
+    const bpm = this.bpmActual;
     const tick = this.segundosTranscurridos * 6 + (this.historialOnda.length % 6);
     let variacion = Math.sin(tick * 0.8) * 3;
 
-    // Generar pico QRS periódico
     if (this.historialOnda.length % 7 === 0) {
-      variacion = (bpm / 100) * 28; // Pico R
+      variacion = (bpm / 100) * 28;
     } else if (this.historialOnda.length % 7 === 1) {
-      variacion = -10; // Onda S
+      variacion = -10;
     }
 
     const nuevoPunto = bpm + variacion;
@@ -140,7 +163,6 @@ export class MonitorEmocionComponent implements OnInit, OnDestroy {
     const height = 180;
     const pasoX = width / (this.historialOnda.length - 1);
 
-    // Mapear BPM (40 - 150) a coordenadas Y (height a 0)
     const puntos = this.historialOnda.map((val, idx) => {
       const x = Math.round(idx * pasoX);
       const normalizado = Math.max(0, Math.min(1, (val - 50) / 100));
@@ -151,23 +173,14 @@ export class MonitorEmocionComponent implements OnInit, OnDestroy {
     this.puntosEcg = puntos.join(' ');
   }
 
-  // Rotación en grados para la aguja o arco del tacómetro radial (rango 50 a 150 BPM)
   get rotacionAguja(): number {
+    if (!this.conectado || this.bpmActual <= 0) {
+      return -120;
+    }
     const minBpm = 50;
     const maxBpm = 150;
     const clamped = Math.max(minBpm, Math.min(maxBpm, this.bpmActual));
-    // Mapear de -120deg a +120deg (arco de 240 grados)
     const ratio = (clamped - minBpm) / (maxBpm - minBpm);
     return -120 + ratio * 240;
-  }
-
-  // Simular evento de apertura de sobre con pico de adrenalina
-  simularPicoAdrenalina(): void {
-    this.wearableService.ajustarBpmManual(114);
-  }
-
-  // Restaurar pulso
-  restaurarCalma(): void {
-    this.wearableService.ajustarBpmManual(72);
   }
 }

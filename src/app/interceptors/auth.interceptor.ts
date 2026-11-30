@@ -3,10 +3,12 @@ import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { catchError, throwError } from 'rxjs';
 import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const platformId = inject(PLATFORM_ID);
   const router = inject(Router);
+  const authService = inject(AuthService);
 
   let authReq = req;
 
@@ -25,8 +27,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       if ((error.status === 401 || error.status === 403) && isPlatformBrowser(platformId)) {
         if (error.status === 401 && !req.url.includes('/login') && !req.url.includes('/registro')) {
-          localStorage.removeItem('tototoken');
-          localStorage.removeItem('totouser');
+          authService.cerrarSesion();
           router.navigate(['/login']);
         }
       }

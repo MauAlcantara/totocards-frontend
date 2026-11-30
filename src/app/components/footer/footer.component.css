@@ -168,12 +168,28 @@
 @media (max-width: 992px) {
   .footer-content {
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    gap: 32px;
   }
 }
 
 @media (max-width: 576px) {
+  .footer-container {
+    padding: 40px 0 20px 0;
+    margin-top: 40px;
+  }
+
   .footer-content {
     grid-template-columns: 1fr;
+    padding: 0 20px;
+    gap: 28px;
+  }
+
+  .footer-logo h2 {
+    font-size: 1.5rem;
+  }
+
+  .footer-bottom {
+    margin-top: 28px;
+    padding: 16px 20px 0 20px;
   }
 }

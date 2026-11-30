@@ -100,3 +100,14 @@
   margin-top: 0;
   color: #2c7a7b;
 }
+
+@media (max-width: 640px) {
+  .contact-container {
+    margin: 24px 14px;
+    padding: 24px 18px;
+  }
+
+  .contact-container h2 {
+    font-size: 1.55rem;
+  }
+}

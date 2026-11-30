@@ -4,8 +4,8 @@
     <div class="breadcrumb-tag">PERFIL / DISPOSITIVOS CONECTADOS</div>
     <div class="header-flex">
       <div>
-        <h1 class="main-title">Diagnóstico y Gemelo Digital</h1>
-        <p class="subtitle">Tu Wear OS permanece sincronizado con tu experiencia de apertura física.</p>
+        <h1 class="main-title">Vinculación y Diagnóstico Wearable</h1>
+        <p class="subtitle">Conecta tu Emulador de Wear OS o un Dispositivo Real vía Bluetooth para monitorear tu pulso en vivo.</p>
       </div>
       <div class="header-action-links">
         <a routerLink="/monitor-emocion" class="btn-live-monitor">
@@ -16,29 +16,149 @@
     </div>
   </header>
 
-  <!-- GRID DE 3 PANELES (ESPECIFICACIÓN DE PRÁCTICA 1) -->
+  <!-- GRID DE 2 PANELES: VINCULACIÓN Y LECTURA TÉCNICA -->
   <section class="diagnostic-grid">
 
-    <!-- PANEL 1: LECTURA TÉCNICA DE HARDWARE -->
-    <div class="card-panel panel-hardware">
+    <!-- PANEL 1: OPCIONES DE VINCULACIÓN Y ACCIONES -->
+    <div class="card-panel panel-acciones">
       <div class="card-header">
         <div class="header-icon">
           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
+            <rect x="6" y="7" width="12" height="10" rx="3"></rect>
+            <path d="M9 7V3h6v4"></path>
+            <path d="M9 17v4h6v-4"></path>
           </svg>
         </div>
         <div>
-          <h3>Hardware</h3>
-          <span class="card-tag">Lectura Técnica</span>
+          <h3>Vincular Dispositivo</h3>
+          <span class="card-tag">Selecciona el origen de conexión</span>
+        </div>
+      </div>
+
+      <div class="pairing-options-list">
+        <!-- OPCIÓN 1: EMULADOR WEAR OS -->
+        <div class="pairing-option-card"
+             [class.active-mode]="(wearableService.tipoVinculacion$ | async) === 'emulador' && (wearableService.conectado$ | async)"
+             [class.waiting-mode]="wearableService.esperandoEmulador$ | async">
+          <div class="option-info">
+            <div class="option-title-row">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+              <h4>Emulador Wear OS</h4>
+              <span class="mode-badge connected" *ngIf="(wearableService.tipoVinculacion$ | async) === 'emulador' && (wearableService.conectado$ | async)">Vinculado</span>
+              <span class="mode-badge waiting" *ngIf="wearableService.esperandoEmulador$ | async">Buscando señal...</span>
+            </div>
+            <p>Sincronización mediante puente HTTP con el emulador de Android Studio.</p>
+          </div>
+
+          <button type="button"
+                  class="btn-pair btn-emulator"
+                  *ngIf="!((wearableService.tipoVinculacion$ | async) === 'emulador' && ((wearableService.conectado$ | async) || (wearableService.esperandoEmulador$ | async)))"
+                  [disabled]="conectando"
+                  (click)="vincularEmulador()">
+            Vincular Emulador
+          </button>
+
+          <button type="button"
+                  class="btn-pair btn-cancel-wait"
+                  *ngIf="wearableService.esperandoEmulador$ | async"
+                  (click)="desvincularDispositivo()">
+            Cancelar espera
+          </button>
+        </div>
+
+        <!-- OPCIÓN 2: DISPOSITIVO REAL (BLUETOOTH BLE) -->
+        <div class="pairing-option-card"
+             [class.active-mode]="(wearableService.tipoVinculacion$ | async) === 'fisico' && (wearableService.conectado$ | async)">
+          <div class="option-info">
+            <div class="option-title-row">
+              <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+              </svg>
+              <h4>Dispositivo Real (Bluetooth)</h4>
+              <span class="mode-badge connected" *ngIf="(wearableService.tipoVinculacion$ | async) === 'fisico' && (wearableService.conectado$ | async)">Vinculado</span>
+            </div>
+            <p>Enlace directo vía Web Bluetooth (BLE GATT) con tu smartwatch o sensor cardíaco físico.</p>
+          </div>
+
+          <button type="button"
+                  class="btn-pair btn-real-device"
+                  *ngIf="!((wearableService.tipoVinculacion$ | async) === 'fisico' && (wearableService.conectado$ | async))"
+                  [disabled]="conectando"
+                  (click)="vincularDispositivoReal()">
+            Vincular Dispositivo Real
+          </button>
+        </div>
+      </div>
+
+      <!-- ACCIONES CUANDO HAY UN DISPOSITIVO VINCULADO -->
+      <div class="connected-controls-section" *ngIf="wearableService.conectado$ | async">
+        <div class="controls-divider-title">Acciones del dispositivo vinculado</div>
+        <div class="actions-buttons-container">
+          <button type="button"
+                  class="btn-action btn-vibrate"
+                  *ngIf="(wearableService.tipoVinculacion$ | async) === 'emulador'"
+                  (click)="probarVibracion()">
+            <span>Probar Vibración en Reloj</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </button>
+
+          <button type="button" class="btn-action btn-calibrate" (click)="recalibrarPulso()">
+            <span>Recalibrar Pulso Basal</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="btn-action btn-disconnect" (click)="desvincularDispositivo()">
+            <span>Desvincular Dispositivo</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <small class="disclaimer-text">
+        Compatible con Android Studio Wear OS Emulator y relojes/sensores reales con perfil cardíaco Bluetooth Low Energy (GATT 0x180D) en Chrome o Edge.
+      </small>
+    </div>
+
+    <!-- PANEL 2: LECTURA TÉCNICA DE HARDWARE -->
+    <div class="card-panel panel-hardware">
+      <div class="card-header">
+        <div class="header-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h3>Diagnóstico de Hardware</h3>
+          <span class="card-tag">Telemetría en Tiempo Real</span>
         </div>
       </div>
 
       <div class="specs-list" *ngIf="wearableService.dispositivo$ | async as disp">
         <div class="spec-row">
-          <span class="spec-label">MODELO</span>
-          <span class="spec-value highlight">{{ disp.nombre }} · 1.28"</span>
+          <span class="spec-label">MODO DE CONEXIÓN</span>
+          <span class="spec-value">
+            <ng-container [ngSwitch]="wearableService.tipoVinculacion$ | async">
+              <span *ngSwitchCase="'emulador'">Emulador Wear OS</span>
+              <span *ngSwitchCase="'fisico'">Dispositivo Real (Bluetooth BLE)</span>
+              <span *ngSwitchDefault>Sin vincular</span>
+            </ng-container>
+          </span>
+        </div>
+
+        <div class="spec-row">
+          <span class="spec-label">DISPOSITIVO</span>
+          <span class="spec-value highlight">{{ disp.nombre }}</span>
         </div>
 
         <div class="spec-row">
@@ -47,152 +167,48 @@
         </div>
 
         <div class="spec-row">
-          <span class="spec-label">LATENCIA DE LECTURA</span>
-          <span class="spec-value latency">~{{ disp.latenciaLectura }}</span>
+          <span class="spec-label">RITMO CARDÍACO ACTUAL</span>
+          <span class="spec-value bpm-live" *ngIf="(wearableService.bpm$ | async)! > 0">
+            ♥ {{ wearableService.bpm$ | async }} BPM
+          </span>
+          <span class="spec-value muted" *ngIf="!((wearableService.bpm$ | async)! > 0)">
+            {{ (wearableService.conectado$ | async) ? 'Esperando lectura del sensor...' : '—' }}
+          </span>
         </div>
 
         <div class="spec-row">
           <span class="spec-label">NIVEL DE BATERÍA</span>
-          <span class="spec-value battery-status">
-            {{ (wearableService.bateria$ | async) }}% · {{ (wearableService.bateria$ | async)! > 30 ? 'Excelente' : 'Recargar' }}
+          <span class="spec-value battery-status" *ngIf="(wearableService.bateria$ | async) !== null">
+            {{ wearableService.bateria$ | async }}% · {{ (wearableService.bateria$ | async)! > 30 ? 'Óptima' : 'Recargar' }}
+          </span>
+          <span class="spec-value muted" *ngIf="(wearableService.bateria$ | async) === null">
+            {{ (wearableService.conectado$ | async) ? 'No reportada por el dispositivo' : '—' }}
           </span>
         </div>
 
         <div class="spec-row">
           <span class="spec-label">PULSO BASAL CALIBRADO</span>
-          <span class="spec-value">{{ (wearableService.pulsoBasal$ | async) }} BPM</span>
+          <span class="spec-value">{{ wearableService.pulsoBasal$ | async }} BPM</span>
+        </div>
+
+        <div class="spec-row">
+          <span class="spec-label">ÚLTIMA LECTURA</span>
+          <span class="spec-value">{{ disp.ultimaLectura }}</span>
         </div>
 
         <div class="spec-row">
           <span class="spec-label">ESTADO DEL ENLACE</span>
-          <span class="status-pill" [class.online]="wearableService.conectado$ | async" [class.offline]="!(wearableService.conectado$ | async)">
-            <span class="status-dot-mini" [class.online]="wearableService.conectado$ | async"></span>
-            {{ (wearableService.conectado$ | async) ? 'ENLACE ACTIVO' : 'DESCONECTADO' }}
+          <span class="status-pill"
+                [class.online]="wearableService.conectado$ | async"
+                [class.waiting]="!(wearableService.conectado$ | async) && (wearableService.esperandoEmulador$ | async)"
+                [class.offline]="!(wearableService.conectado$ | async) && !(wearableService.esperandoEmulador$ | async)">
+            <span class="status-dot-mini"
+                  [class.online]="wearableService.conectado$ | async"
+                  [class.waiting]="!(wearableService.conectado$ | async) && (wearableService.esperandoEmulador$ | async)"></span>
+            {{ (wearableService.conectado$ | async) ? 'ENLACE ACTIVO' : ((wearableService.esperandoEmulador$ | async) ? 'ESPERANDO EMULADOR' : 'DESCONECTADO') }}
           </span>
         </div>
       </div>
-    </div>
-
-    <!-- PANEL 2: EL GEMELO DIGITAL (RELOJ CIRCULAR 240x240px) -->
-    <div class="card-panel panel-gemelo">
-      <div class="gemelo-header">
-        <span class="gemelo-label">GEMELO DIGITAL</span>
-      </div>
-
-      <!-- CARÁTULA FÍSICA CIRCULAR DEL SMARTWATCH -->
-      <div class="smartwatch-bezel" [class.vibrating]="vibrando">
-        <div class="smartwatch-screen">
-          <!-- HORA EN VIVO -->
-          <div class="watch-time">{{ horaActual }}</div>
-
-          <!-- ICONO DE CORAZÓN PULSANTE -->
-          <div class="watch-heart" [class.pulse-fast]="(wearableService.bpm$ | async)! > 95">
-            <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="#e53e3e">
-              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-            </svg>
-          </div>
-
-          <!-- INDICADOR NUMÉRICO EN TIPOGRAFÍA MASIVA -->
-          <div class="watch-bpm">
-            {{ (wearableService.bpm$ | async) || '--' }}
-          </div>
-          <div class="watch-unit">BPM</div>
-
-          <!-- FOOTER DE LA PANTALLA -->
-          <div class="watch-footer">
-            <span class="watch-battery">
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px;">
-                <rect x="2" y="7" width="16" height="10" rx="2" ry="2"></rect>
-                <line x1="22" y1="11" x2="22" y2="13"></line>
-              </svg>
-              {{ (wearableService.bateria$ | async) }}%
-            </span>
-            <span class="watch-mode">MODO APERTURA</span>
-          </div>
-
-          <!-- NOTIFICACIÓN EN CARÁTULA CIRCULAR (MODAL CENTRADO ANTI-RECORTE) -->
-          <div *ngIf="wearableService.notificacionActiva$ | async as notif" class="watch-notification-overlay" (click)="wearableService.limpiarNotificacion()" title="Tocar para descartar">
-            <div class="watch-notif-card">
-              <div class="watch-notif-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                </svg>
-              </div>
-              <div class="watch-notif-title">{{ notif.titulo }}</div>
-              <div class="watch-notif-msg">{{ notif.mensaje }}</div>
-              <div class="watch-notif-hint">Toca para cerrar</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="gemelo-caption">
-        Simulación en tiempo real · sincronización continua 1 Hz
-      </div>
-    </div>
-
-    <!-- PANEL 3: ACCIONES DEL DISPOSITIVO -->
-    <div class="card-panel panel-acciones">
-      <div class="card-header">
-        <div class="header-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </div>
-        <div>
-          <h3>Acciones del dispositivo</h3>
-          <span class="card-tag">Configuración Háptica</span>
-        </div>
-      </div>
-
-      <div class="actions-buttons-container">
-        <!-- BOTÓN PROBAR VIBRACIÓN -->
-        <button type="button" class="btn-action btn-vibrate" (click)="probarVibracion()">
-          <span>Probar Vibración en Reloj</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-          </svg>
-        </button>
-
-        <!-- BOTÓN RECALIBRAR PULSO BASAL -->
-        <button type="button" class="btn-action btn-calibrate" (click)="recalibrarPulso()">
-          <span>Recalibrar Pulso Basal</span>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
-          </svg>
-        </button>
-
-        <!-- BOTÓN DESVINCULAR / VINCULAR -->
-        <button type="button" class="btn-action btn-disconnect" (click)="cambiarConexion()">
-          <span>{{ (wearableService.conectado$ | async) ? 'Desvincular Dispositivo' : 'Vincular Wear OS' }}</span>
-          <svg *ngIf="wearableService.conectado$ | async" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-          <svg *ngIf="!(wearableService.conectado$ | async)" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="icon-indicator">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </button>
-      </div>
-
-      <!-- CONTROL MANUAL DE BPM PARA TESTING EN VIVO / EMULADOR -->
-      <div class="simulator-slider-box">
-        <div class="slider-header">
-          <label for="bpmSlider">Simular Ritmo Cardíaco (Demostración):</label>
-          <span class="slider-val">{{ bpmControl }} BPM</span>
-        </div>
-        <input id="bpmSlider" type="range" min="50" max="150" step="1" [(ngModel)]="bpmControl" (input)="onBpmSliderChange()" class="range-slider">
-        <div class="zones-legend">
-          <span class="z-blue">Calma (&lt;75)</span>
-          <span class="z-yellow">Expectativa (76-95)</span>
-          <span class="z-red">Crítica (&gt;95)</span>
-        </div>
-      </div>
-
-      <small class="disclaimer-text">
-        Las acciones se ejecutan utilizando el puente local HTTP con el emulador Wear OS (10.0.2.2).
-      </small>
     </div>
 
   </section>

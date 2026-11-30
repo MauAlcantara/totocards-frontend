@@ -326,3 +326,78 @@
   margin-top: 20px;
   color: #718096;
 }
+
+@media (max-width: 768px) {
+  .catalog-container-minimal {
+    padding: 24px 16px;
+  }
+
+  .catalog-header {
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+  }
+
+  .catalog-header h2 {
+    font-size: 1.8rem;
+  }
+
+  .catalog-header p {
+    font-size: 0.96rem;
+  }
+
+  .flash-sale-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 14px 16px;
+    gap: 8px;
+  }
+
+  .flash-sale-banner p {
+    font-size: 0.92rem;
+  }
+
+  .horizontal-filters {
+    flex-direction: column;
+    padding: 14px;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .filter-dropdown,
+  .filter-sort {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filter-dropdown select,
+  .filter-sort select,
+  .btn-limpiar-filtros {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .products-grid-full {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .card-image {
+    height: 200px;
+  }
+
+  .modal-content {
+    width: calc(100% - 32px);
+    padding: 24px 18px;
+    margin: 0 16px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .products-grid-full {
+    grid-template-columns: 1fr;
+  }
+}

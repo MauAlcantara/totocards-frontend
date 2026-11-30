@@ -161,3 +161,39 @@
 .reserve-button:hover {
   background-color: #1a202c;
 }
+
+@media (max-width: 768px) {
+  .preorders-container {
+    padding: 24px 16px;
+  }
+
+  .preorders-header {
+    padding: 28px 20px;
+    margin-bottom: 24px;
+    border-radius: 16px;
+  }
+
+  .preorders-header h2 {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .preorders-header p {
+    font-size: 0.96rem;
+  }
+
+  .products-grid-full {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+
+  .card-image {
+    height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .products-grid-full {
+    grid-template-columns: 1fr;
+  }
+}

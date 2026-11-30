@@ -16,6 +16,8 @@ import { WearableService } from '../../services/wearable.service';
 })
 export class HeaderComponent implements OnInit, OnDestroy {
   menuAbierto: boolean = false;
+  menuMovilAbierto: boolean = false;
+  catalogoMovilAbierto: boolean = false;
   perfilMenuAbierto: boolean = false;
   totalItems: number = 0; 
   mostrarModalLogin: boolean = false; 
@@ -23,6 +25,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   mostrarDropdown: boolean = false;
   
   // Estado reactivo para evitar anti-patrón de getters en templates
+  estaLogueado: boolean = false;
   puedeVerCarrito: boolean = false;
   usuarioActual: any = null;
 
@@ -40,11 +43,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Sincronización reactiva del usuario y visibilidad del carrito (0 accesos a localStorage en CD)
     this.subscripciones.add(
+      this.authService.estaLogueado$.subscribe((logueado) => {
+        this.estaLogueado = logueado;
+        if (!logueado) {
+          this.usuarioActual = null;
+          this.puedeVerCarrito = false;
+        }
+      })
+    );
+
+    this.subscripciones.add(
       this.authService.usuario$.subscribe((usuario) => {
         this.usuarioActual = usuario;
-        const estaLogueado = !!usuario;
+        const logueado = !!usuario && this.authService.estaLogueado();
+        this.estaLogueado = logueado;
         const esAdmin = Array.isArray(usuario?.roles) && usuario.roles.includes('Administrador');
-        this.puedeVerCarrito = estaLogueado && !esAdmin;
+        this.puedeVerCarrito = logueado && !esAdmin;
       })
     );
 
@@ -85,19 +99,53 @@ export class HeaderComponent implements OnInit, OnDestroy {
   onEscapeKey(): void {
     this.cerrarModalLogin();
     this.cerrarMenu();
+    this.cerrarMenuMovil();
     this.cerrarMenuPerfil();
     this.mostrarDropdown = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (target && !target.closest('.profile-trigger')) {
+      this.perfilMenuAbierto = false;
+    }
   }
 
   abrirMenu(): void { this.menuAbierto = true; }
   cerrarMenu(): void { this.menuAbierto = false; }
 
+  toggleMenuMovil(): void {
+    this.menuMovilAbierto = !this.menuMovilAbierto;
+    if (this.menuMovilAbierto) {
+      this.perfilMenuAbierto = false;
+    }
+  }
+
+  cerrarMenuMovil(): void {
+    this.menuMovilAbierto = false;
+    this.catalogoMovilAbierto = false;
+  }
+
+  toggleCatalogoMovil(): void {
+    this.catalogoMovilAbierto = !this.catalogoMovilAbierto;
+  }
+
   abrirMenuPerfil(): void { this.perfilMenuAbierto = true; }
   cerrarMenuPerfil(): void { this.perfilMenuAbierto = false; }
 
+  toggleMenuPerfil(event?: Event): void {
+    if (event) event.stopPropagation();
+    this.perfilMenuAbierto = !this.perfilMenuAbierto;
+    if (this.perfilMenuAbierto) {
+      this.menuMovilAbierto = false;
+    }
+  }
+
   cerrarSesion(): void {
     this.authService.cerrarSesion();
-    this.cerrarMenuPerfil(); 
+    this.cerrarMenuPerfil();
+    this.cerrarMenuMovil();
     this.router.navigate(['/']); 
   }
 

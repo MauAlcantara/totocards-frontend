@@ -197,7 +197,7 @@ export class CheckoutComponent implements OnInit {
         this.toastService.mostrar('¡Compra asegurada con éxito!', 'success');
         this.cartService.limpiarCarrito();
 
-        // Notificación automática al Smartwatch Wear OS y Gemelo Digital
+        // Notificación automática si hay un dispositivo Wear OS vinculado
         this.wearableService.enviarNotificacionWearable(
           '¡Compra Exitosa!',
           `Orden #${this.codigoOrden} por $${this.total.toFixed(2)}`,

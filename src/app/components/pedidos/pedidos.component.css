@@ -166,15 +166,34 @@
 }
 
 @media (max-width: 768px) {
+  .pedidos-container {
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  .pedidos-header h2 {
+    font-size: 1.75rem;
+  }
+
+  .pedidos-header p {
+    font-size: 0.96rem;
+  }
+
   .pedido-card {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px;
   }
 
   .pedido-estado {
     text-align: left;
     padding-right: 0;
+  }
+
+  .btn-detalles {
+    width: 100%;
+    text-align: center;
   }
 }
 

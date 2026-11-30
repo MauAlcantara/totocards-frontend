@@ -526,3 +526,130 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.device-dot-offline {
+  width: 8px;
+  height: 8px;
+  background-color: #94a3b8;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.calib-val.status-offline {
+  color: #718096;
+}
+
+.active-zone-pill.zona-inactiva {
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+.unpaired-monitor-banner {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 16px 22px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #334155;
+  font-size: 0.92rem;
+}
+
+.btn-banner-pair {
+  background: #2563eb;
+  color: white;
+  text-decoration: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.btn-banner-pair:hover {
+  background: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+  .monitor-view-wrapper {
+    margin: 20px auto 40px auto;
+    padding: 0 14px;
+  }
+
+  .session-header {
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .session-title {
+    font-size: 1.6rem;
+  }
+
+  .session-desc {
+    font-size: 0.94rem;
+  }
+
+  .calibration-card {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+    padding: 14px 16px;
+  }
+
+  .tachometer-card,
+  .ecg-chart-card,
+  .session-metrics-panel {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  .radial-gauge-container {
+    width: 220px;
+    height: 220px;
+  }
+
+  .needle-pointer {
+    height: 76px;
+    top: 30px;
+  }
+
+  .gauge-center-content {
+    width: 118px;
+    height: 118px;
+  }
+
+  .gauge-bpm-number {
+    font-size: 2.8rem;
+  }
+
+  .zone-thresholds-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .chart-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ecg-screen-wrapper {
+    min-height: 170px;
+  }
+
+  .unpaired-monitor-banner {
+    padding: 14px 16px;
+  }
+
+  .btn-banner-pair {
+    width: 100%;
+    text-align: center;
+  }
+}
