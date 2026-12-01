@@ -34,8 +34,7 @@ export class LoginComponent {
     this.mensajeError = '';
 
     this.authService.login(this.loginForm.value).subscribe({
-      next: (res) => {
-        console.log('Login exitoso:', res);
+      next: () => {
         this.cargando = false;
         this.router.navigate(['/catalogo']);
       },
