@@ -185,6 +185,9 @@ export class WearableService {
 
     this.tipoVinculacion$.next('emulador');
 
+    // Registrar explícitamente al usuario autenticado como dueño del enlace wearable en el backend
+    this.http.post(`${this.getApiUrl()}/estado`, { conectado: true }).subscribe({ error: () => {} });
+
     const resultado = await this.buscarTelemetriaEmulador();
 
     if (resultado) {
